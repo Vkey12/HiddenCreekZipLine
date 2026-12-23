@@ -1,0 +1,20 @@
+{
+  "name": "hiddencreek",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node server/start.mjs",
+    "build": "node build.mjs",
+    "test": "node test.mjs",
+    "import": "node server/import.mjs"
+  },
+  "devDependencies": {
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "esbuild": "0.28.0"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+data/
+.env*
+*.sqlite*
+*Backup*.json
+*.csv
+*.zip
