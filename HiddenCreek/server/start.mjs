@@ -1,5 +1,6 @@
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto'
 import {open} from './db.mjs'
 import {GET,POST} from './api.mjs'
@@ -16,8 +17,13 @@ const sessions=new Map(), attempts=new Map()
 const validSession=s=>sessions.has(s)&&sessions.get(s)>Date.now()
 const name=secure?'__Host-hc':'hc'
 function cookie(token,ttl){return name+'='+token+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+ttl+(secure?'; Secure':'')}
-const files=new Map([['/','index.html'],['/owner','index.html'],['/owner/','index.html'],['/main.js','main.js'],['/site.css','site.css'],['/favicon.svg','favicon.svg']])
-const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'}
+const files=new Map([['/','index.html'],['/owner','index.html'],['/owner/','index.html'],['/main.js','main.js'],['/site.css','site.css'],['/favicon.svg','favicon.svg'],['/bricolage.woff2','bricolage.woff2'],['/chevron.svg','chevron.svg']])
+const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',woff2:'font/woff2'}
+// Load page files once. Browsers keep them and only ask whether they changed.
+const pages=new Map([...new Set(files.values())].map(f=>{
+ const raw=readFileSync(new URL('../public/'+f,import.meta.url)),type=types[f.split('.').pop()]
+ return [f,{raw,type,zip:f.endsWith('.woff2')?null:gzipSync(raw,{level:9}),tag:'"'+createHash('sha256').update(raw).digest('hex').slice(0,20)+'"'}]
+}))
 setInterval(()=>{for(const [k,v] of sessions)if(v<Date.now())sessions.delete(k)
  for(const [k,v] of attempts)if(v.until<Date.now())attempts.delete(k)},60000).unref()
 function limited(key,limit,ms){
@@ -37,7 +43,14 @@ createServer(async(req,res)=>{
  const url=new URL(req.url,origin),p=url.pathname
  if(req.method==='GET'&&p==='/health'){db.prepare('SELECT 1').get();return send(200)}
  if(['GET','HEAD'].includes(req.method)&&files.has(p)){
- const f=files.get(p);return send(200,readFileSync(new URL('../public/'+f,import.meta.url)),types[f.split('.').pop()])
+ const f=files.get(p),{raw,type,zip,tag}=pages.get(f)
+ if(f!=='index.html'){
+ res.setHeader('Cache-Control','no-cache');res.setHeader('ETag',tag)
+ if((req.headers['if-none-match']||'').includes(tag)){res.writeHead(304);return res.end()}
+ }
+ res.setHeader('Vary','Accept-Encoding')
+ if(zip&&/\bgzip\b/.test(req.headers['accept-encoding']||'')){res.setHeader('Content-Encoding','gzip');return send(200,zip,type)}
+ return send(200,raw,type)
  }
  const sid=(req.headers.cookie||'').split('; ').find(v=>v.startsWith(name+'='))?.split('=')[1]
  const owner=validSession(sid)

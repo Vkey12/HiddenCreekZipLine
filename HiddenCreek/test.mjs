@@ -20,7 +20,7 @@ async function call(path,body,code=200,cookie=token){
 const path='/api/register',login=()=>call('/login',{password:env.OWNER_PASSWORD})
 try{
  await start()
- for(const p of ['/','/owner','/main.js','/site.css','/favicon.svg'])assert.equal((await fetch(url+p)).status,200)
+ for(const p of ['/','/owner','/main.js','/site.css','/favicon.svg','/bricolage.woff2','/chevron.svg'])assert.equal((await fetch(url+p)).status,200)
  await call(path,undefined,403)
  await call(path+'?backup=1',undefined,403)
  await call('/server/schema.sql',undefined,404)
