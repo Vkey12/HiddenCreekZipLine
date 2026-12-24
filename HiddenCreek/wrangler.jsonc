@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hidden-creek-zipline",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  // Page files are served directly. Everything else goes to the worker.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // The live register. The id is not a secret.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hidden-creek", "database_id": "2fe8c0c0-3bcc-4adb-a6e2-e97ee60930ca", "migrations_dir": "migrations" }
+  ]
+}

@@ -2,7 +2,26 @@
 
 Give this folder to your web developer. It includes the English and Kiswahili form, the private register, source code, database setup, a test and a poster maker. Your live registrations and passwords are kept separately. The guest page opens at / and the owner signs in at /owner. The public contact is 0700 514 164.
 
-## Hosting
+## Hosting on Cloudflare
+
+This is the free option. Cloudflare serves the pages and keeps registrations in its D1 database. The rules in server/api.mjs are shared with the Node.js version below. Commands need Node.js 22.19 or later.
+
+1. Run npm install --include=dev, then npm run test:cloudflare. The test runs on your computer with fictional records.
+2. Run npx wrangler login and sign in to the account the resort controls.
+3. Run npx wrangler d1 create hidden-creek --location weur. Copy the database_id it prints into wrangler.jsonc.
+4. Run npx wrangler d1 migrations apply hidden-creek --remote.
+5. Check that "name" in wrangler.jsonc is the web address you want, because printed QR codes depend on it. Run npm run deploy.
+6. Run npx wrangler secret put OWNER_PASSWORD and paste a unique random password of 32 characters or more. Registration stays closed until this is set. Changing it later signs everyone out.
+7. Test with a made-up registration, check /owner, then delete the entry.
+
+Download all records from /owner regularly and store the file privately. The free plan can rewind the database by 7 days only.
+
+To restore a backup into an empty database, run these and then delete the .sql file. A register that already holds records is refused.
+
+    node cloudflare/restore.mjs /private/HiddenCreekPrivateBackup.json /private/restore.sql
+    npx wrangler d1 execute hidden-creek --remote --file /private/restore.sql
+
+## Hosting with Node.js
 
 Use a single Node.js 24 service with a permanent local disk for SQLite. Static hosting alone cannot save registrations. Use a domain the resort controls so the QR can stay the same if the host changes again.
 

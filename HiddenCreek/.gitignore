@@ -5,3 +5,6 @@ data/
 *Backup*.json
 *.csv
 *.zip
+.wrangler/
+.dev.vars*
+*restore*.sql

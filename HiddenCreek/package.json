@@ -10,11 +10,14 @@
     "start": "node server/start.mjs",
     "build": "node build.mjs",
     "test": "node test.mjs",
+    "test:cloudflare": "node test-cloudflare.mjs",
+    "deploy": "wrangler deploy",
     "import": "node server/import.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.0",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "esbuild": "0.28.0"
+    "wrangler": "4.177.0"
   }
 }
